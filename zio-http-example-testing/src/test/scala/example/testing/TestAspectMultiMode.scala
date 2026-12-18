@@ -9,11 +9,9 @@ object TestAspectMultiMode extends ZIOSpecDefault {
     test("dev mode allows verbose output") {
       assertTrue(Mode.isDev)
     } @@ HttpTestAspect.devMode,
-
     test("preprod mode is intermediate") {
       assertTrue(Mode.isPreprod)
     } @@ HttpTestAspect.preprodMode,
-
     test("prod mode is strict") {
       assertTrue(Mode.isProd)
     } @@ HttpTestAspect.prodMode,

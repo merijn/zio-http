@@ -7,8 +7,8 @@ import zio.test._
 object TestServerSequentialRequests extends ZIOSpecDefault {
   def spec = test("multiple requests share state") {
     for {
-      client <- ZIO.service[Client]
-      port <- ZIO.serviceWithZIO[Server](_.port)
+      client  <- ZIO.service[Client]
+      port    <- ZIO.serviceWithZIO[Server](_.port)
       counter <- Ref.make(0)
 
       _ <- TestServer.addRoute {
@@ -26,7 +26,7 @@ object TestServerSequentialRequests extends ZIOSpecDefault {
       body2 <- resp2.body.asString
     } yield assertTrue(
       body1 == "1",
-      body2 == "2"
+      body2 == "2",
     )
   }.provide(TestServer.default, Client.default, Scope.default)
 }

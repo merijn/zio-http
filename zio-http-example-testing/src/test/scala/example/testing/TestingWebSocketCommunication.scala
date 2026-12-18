@@ -11,7 +11,7 @@ object TestingWebSocketCommunication extends ZIOSpecDefault {
       channel.receiveAll {
         case Read(WebSocketFrame.Text(message)) =>
           channel.send(Read(WebSocketFrame.text(s"Echo: $message")))
-        case _ => ZIO.unit
+        case _                                  => ZIO.unit
       }
     }
 
@@ -20,25 +20,25 @@ object TestingWebSocketCommunication extends ZIOSpecDefault {
       testClient: WebSocketApp[Any] = Handler.webSocket { channel =>
         for {
           // Skip handshake complete event
-          _ <- channel.receive
-          _ <- channel.send(Read(WebSocketFrame.text("Hello")))
+          _        <- channel.receive
+          _        <- channel.send(Read(WebSocketFrame.text("Hello")))
           response <- channel.receive
-          _ <- response match {
+          _        <- response match {
             case Read(frame) => receivedFrame.succeed(frame)
-            case _ => receivedFrame.fail(new Exception("Expected ChannelEvent.Read"))
+            case _           => receivedFrame.fail(new Exception("Expected ChannelEvent.Read"))
           }
-          _ <- channel.shutdown
+          _        <- channel.shutdown
         } yield ()
       }
 
-      _ <- TestClient.installSocketApp(echoServer)
-      _ <- ZIO.serviceWithZIO[Client](_.socket(testClient))
+      _     <- TestClient.installSocketApp(echoServer)
+      _     <- ZIO.serviceWithZIO[Client](_.socket(testClient))
       frame <- receivedFrame.await
     } yield assertTrue(
       frame match {
         case WebSocketFrame.Text(msg) => msg == "Echo: Hello"
-        case _ => false
-      }
+        case _                        => false
+      },
     )
   }.provide(TestClient.layer, Scope.default)
 }

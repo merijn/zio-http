@@ -7,19 +7,20 @@ import zio.test._
 /**
  * Testing HTTP Applications — Pattern 3: TestServer - Integration Testing
  *
- * Demonstrates how to use TestServer to test routes by making HTTP requests
- * to an in-memory test server using a standard Client.
+ * Demonstrates how to use TestServer to test routes by making HTTP requests to
+ * an in-memory test server using a standard Client.
  *
- * Run with: sbt "zio-http-example-testing/testOnly example.testing.GuideTestServerBasicSpec"
+ * Run with: sbt "zio-http-example-testing/testOnly
+ * example.testing.GuideTestServerBasicSpec"
  */
 object GuideTestServerBasicSpec extends ZIOSpecDefault {
   def spec = test("server responds to requests") {
     for {
-      client <- ZIO.service[Client]
+      client   <- ZIO.service[Client]
       // Get the port the test server is bound to
-      port   <- ZIO.serviceWithZIO[Server](_.port)
+      port     <- ZIO.serviceWithZIO[Server](_.port)
       // Configure a route
-      _      <- TestServer.addRoute {
+      _        <- TestServer.addRoute {
         Method.GET / "hello" -> Handler.text("Hello, World!")
       }
       // Make a request to localhost:port

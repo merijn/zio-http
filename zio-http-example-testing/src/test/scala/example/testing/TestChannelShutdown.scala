@@ -11,9 +11,9 @@ object TestChannelShutdown extends ZIOSpecDefault {
       channel.receiveAll {
         case Read(WebSocketFrame.Text("close")) =>
           channel.shutdown
-        case Read(WebSocketFrame.Text(msg)) =>
+        case Read(WebSocketFrame.Text(msg))     =>
           channel.send(Read(WebSocketFrame.text(s"Echo: $msg")))
-        case _ => ZIO.unit
+        case _                                  => ZIO.unit
       }
     }
 
@@ -29,7 +29,7 @@ object TestChannelShutdown extends ZIOSpecDefault {
     }
 
     for {
-      _ <- TestClient.installSocketApp(closeServer)
+      _        <- TestClient.installSocketApp(closeServer)
       response <- ZIO.serviceWithZIO[Client](_.socket(testClient))
     } yield assertTrue(response.status == Status.SwitchingProtocols)
   }.provide(TestClient.layer, Scope.default)

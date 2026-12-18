@@ -6,10 +6,11 @@ import zio.test._
 /**
  * Testing HTTP Applications — Pattern 1: Direct Route Testing
  *
- * Demonstrates how to test routes directly without any server infrastructure
- * by calling runZIO on a route with a request and asserting on the response.
+ * Demonstrates how to test routes directly without any server infrastructure by
+ * calling runZIO on a route with a request and asserting on the response.
  *
- * Run with: sbt "zio-http-example-testing/testOnly example.testing.DirectRouteExampleSpec"
+ * Run with: sbt "zio-http-example-testing/testOnly
+ * example.testing.DirectRouteExampleSpec"
  */
 object DirectRouteExampleSpec extends ZIOSpecDefault {
   def spec = test("handler returns OK status") {

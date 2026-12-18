@@ -8,7 +8,7 @@ object TestServerPrecedence extends ZIOSpecDefault {
   def spec = test("specific route takes precedence") {
     for {
       client <- ZIO.service[Client]
-      port <- ZIO.serviceWithZIO[Server](_.port)
+      port   <- ZIO.serviceWithZIO[Server](_.port)
 
       _ <- TestServer.addRoutes {
         Routes(
@@ -17,7 +17,7 @@ object TestServerPrecedence extends ZIOSpecDefault {
             ZIO.succeed(Response.json(s"""{"type": "specific"}"""))
           },
           // Fallback route
-          Method.GET / trailing -> handler { (_: Request) =>
+          Method.GET / trailing            -> handler { (_: Request) =>
             ZIO.succeed(Response.json(s"""{"type": "fallback"}"""))
           },
         )
@@ -32,7 +32,7 @@ object TestServerPrecedence extends ZIOSpecDefault {
       fallbackBody <- fallbackResp.body.asString
     } yield assertTrue(
       specificBody.contains("specific"),
-      fallbackBody.contains("fallback")
+      fallbackBody.contains("fallback"),
     )
   }.provide(TestServer.default, Client.default, Scope.default)
 }

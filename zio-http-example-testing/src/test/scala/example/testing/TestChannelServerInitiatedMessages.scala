@@ -15,7 +15,7 @@ object TestChannelServerInitiatedMessages extends ZIOSpecDefault {
         _ <- channel.receiveAll {
           case Read(WebSocketFrame.Text(msg)) =>
             channel.send(Read(WebSocketFrame.text(s"You said: $msg")))
-          case _ => ZIO.unit
+          case _                              => ZIO.unit
         }
       } yield ()
     }
@@ -23,19 +23,19 @@ object TestChannelServerInitiatedMessages extends ZIOSpecDefault {
     val testClient: WebSocketApp[Any] = Handler.webSocket { channel =>
       for {
         // Skip handshake complete event
-        _ <- channel.receive
+        _        <- channel.receive
         // Receive greeting
         greeting <- channel.receive
         // Send a message
-        _ <- channel.send(Read(WebSocketFrame.text("Hello!")))
+        _        <- channel.send(Read(WebSocketFrame.text("Hello!")))
         // Receive echo
-        echo <- channel.receive
-        _ <- channel.shutdown
+        echo     <- channel.receive
+        _        <- channel.shutdown
       } yield (greeting, echo)
     }
 
     for {
-      _ <- TestClient.installSocketApp(greetingServer)
+      _        <- TestClient.installSocketApp(greetingServer)
       response <- ZIO.serviceWithZIO[Client](_.socket(testClient))
     } yield assertTrue(response.status == Status.SwitchingProtocols)
   }.provide(TestClient.layer, Scope.default)

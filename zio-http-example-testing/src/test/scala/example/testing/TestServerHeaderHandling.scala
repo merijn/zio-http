@@ -8,7 +8,7 @@ object TestServerHeaderHandling extends ZIOSpecDefault {
   def spec = test("handles authentication header") {
     for {
       client <- ZIO.service[Client]
-      port <- ZIO.serviceWithZIO[Server](_.port)
+      port   <- ZIO.serviceWithZIO[Server](_.port)
 
       _ <- TestServer.addRoute {
         Method.GET / "protected" -> handler { (req: Request) =>
@@ -16,8 +16,9 @@ object TestServerHeaderHandling extends ZIOSpecDefault {
             ZIO.succeed(Response.ok)
           else
             ZIO.succeed(
-              Response.status(Status.Unauthorized)
-                .addHeader("WWW-Authenticate", "Bearer realm=\"api\"")
+              Response
+                .status(Status.Unauthorized)
+                .addHeader("WWW-Authenticate", "Bearer realm=\"api\""),
             )
         }
       }
@@ -27,12 +28,13 @@ object TestServerHeaderHandling extends ZIOSpecDefault {
 
       // With auth header
       withAuthResp <- client(
-        Request.get(URL.root.port(port) / "protected")
-          .addHeader("Authorization", "Bearer token123")
+        Request
+          .get(URL.root.port(port) / "protected")
+          .addHeader("Authorization", "Bearer token123"),
       )
     } yield assertTrue(
       noAuthResp.status == Status.Unauthorized,
-      withAuthResp.status == Status.Ok
+      withAuthResp.status == Status.Ok,
     )
   }.provide(TestServer.default, Client.default, Scope.default)
 }

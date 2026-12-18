@@ -10,22 +10,23 @@ import zio.test._
  * Demonstrates how to use TestServer to test multiple routes working together
  * with route precedence (specific routes before fallback routes).
  *
- * Run with: sbt "zio-http-example-testing/testOnly example.testing.GuideMultiRouteIntegrationSpec"
+ * Run with: sbt "zio-http-example-testing/testOnly
+ * example.testing.GuideMultiRouteIntegrationSpec"
  */
 object GuideMultiRouteIntegrationSpec extends ZIOSpecDefault {
   def spec = test("test interactions between routes") {
     for {
-      client <- ZIO.service[Client]
-      port   <- ZIO.serviceWithZIO[Server](_.port)
+      client       <- ZIO.service[Client]
+      port         <- ZIO.serviceWithZIO[Server](_.port)
       // Configure both a specific route and a fallback
-      _ <- TestServer.addRoutes {
+      _            <- TestServer.addRoutes {
         Routes(
           // Specific route: GET /items/{id}
           Method.GET / "items" / int("id") -> handler { (id: Int, _: Request) =>
             ZIO.succeed(Response.json(s"""{"type": "specific", "id": $id}"""))
           },
           // Fallback: any other GET request
-          Method.GET / trailing -> handler { (_: Request) =>
+          Method.GET / trailing            -> handler { (_: Request) =>
             ZIO.succeed(Response.json("""{"type": "fallback"}"""))
           },
         )

@@ -14,7 +14,7 @@ object TestChannelBidirectional extends ZIOSpecDefault {
         case Read(WebSocketFrame.Text(_message)) =>
           count += 1
           channel.send(Read(WebSocketFrame.text(s"Message count: $count")))
-        case _ => ZIO.unit
+        case _                                   => ZIO.unit
       }
     }
 
@@ -22,17 +22,17 @@ object TestChannelBidirectional extends ZIOSpecDefault {
     val testClient: WebSocketApp[Any] = Handler.webSocket { channel =>
       for {
         // Skip handshake complete event
-        _ <- channel.receive
-        _ <- channel.send(Read(WebSocketFrame.text("First")))
+        _     <- channel.receive
+        _     <- channel.send(Read(WebSocketFrame.text("First")))
         resp1 <- channel.receive
-        _ <- channel.send(Read(WebSocketFrame.text("Second")))
+        _     <- channel.send(Read(WebSocketFrame.text("Second")))
         resp2 <- channel.receive
-        _ <- channel.shutdown
+        _     <- channel.shutdown
       } yield (resp1, resp2)
     }
 
     for {
-      _ <- TestClient.installSocketApp(countingServer)
+      _        <- TestClient.installSocketApp(countingServer)
       response <- ZIO.serviceWithZIO[Client](_.socket(testClient))
     } yield assertTrue(response.status == Status.SwitchingProtocols)
   }.provide(TestClient.layer, Scope.default)

@@ -16,7 +16,7 @@ object TestAspectTestClientMode extends ZIOSpecDefault {
 
       // Call it
       response <- client(Request.get(URL.root / "external"))
-      body <- response.body.asString
+      body     <- response.body.asString
     } yield assertTrue(body.contains("mock"))
   }.provide(TestClient.layer, Scope.default)) @@ HttpTestAspect.devMode
 }

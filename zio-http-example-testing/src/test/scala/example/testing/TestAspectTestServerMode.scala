@@ -8,7 +8,7 @@ object TestAspectTestServerMode extends ZIOSpecDefault {
   def spec = (test("server returns different response in prod mode") {
     for {
       client <- ZIO.service[Client]
-      port <- ZIO.serviceWithZIO[Server](_.port)
+      port   <- ZIO.serviceWithZIO[Server](_.port)
 
       _ <- TestServer.addRoute {
         Method.GET / "api" -> handler { (_: Request) =>
@@ -20,7 +20,7 @@ object TestAspectTestServerMode extends ZIOSpecDefault {
       }
 
       response <- client(Request.get(URL.root.port(port) / "api"))
-      body <- response.body.asString
+      body     <- response.body.asString
     } yield assertTrue(body == "Production response")
   }.provide(TestServer.default, Client.default, Scope.default)) @@ HttpTestAspect.prodMode
 }
