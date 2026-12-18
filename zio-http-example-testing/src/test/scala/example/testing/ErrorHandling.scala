@@ -8,7 +8,7 @@ object ErrorHandling extends ZIOSpecDefault {
   def spec = test("returns 401 when authorization missing") {
     for {
       client <- ZIO.service[Client]
-      port <- ZIO.serviceWithZIO[Server](_.port)
+      port   <- ZIO.serviceWithZIO[Server](_.port)
 
       _ <- TestServer.addRoute {
         Method.GET / "protected" -> handler { (req: Request) =>
@@ -16,22 +16,24 @@ object ErrorHandling extends ZIOSpecDefault {
             ZIO.succeed(Response.ok)
           else
             ZIO.succeed(
-              Response.status(Status.Unauthorized)
-                .addHeader("WWW-Authenticate", "Bearer realm=\"api\"")
+              Response
+                .status(Status.Unauthorized)
+                .addHeader("WWW-Authenticate", "Bearer realm=\"api\""),
             )
         }
       }
 
       // Without auth → 401
-      noAuthResp <- client(Request.get(URL.root.port(port) / "protected"))
+      noAuthResp   <- client(Request.get(URL.root.port(port) / "protected"))
       // With auth → 200
       withAuthResp <- client(
-        Request.get(URL.root.port(port) / "protected")
-          .addHeader("Authorization", "Bearer token123")
+        Request
+          .get(URL.root.port(port) / "protected")
+          .addHeader("Authorization", "Bearer token123"),
       )
     } yield assertTrue(
       noAuthResp.status == Status.Unauthorized,
-      withAuthResp.status == Status.Ok
+      withAuthResp.status == Status.Ok,
     )
   }.provide(TestServer.default, Client.default, Scope.default)
 }

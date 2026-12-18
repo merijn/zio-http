@@ -8,7 +8,7 @@ object TestAspectFeatureFlag extends ZIOSpecDefault {
   def spec = (test("new feature is disabled in prod") {
     for {
       client <- ZIO.service[Client]
-      port <- ZIO.serviceWithZIO[Server](_.port)
+      port   <- ZIO.serviceWithZIO[Server](_.port)
 
       _ <- TestServer.addRoute {
         Method.GET / "new-feature" -> handler { (_: Request) =>
@@ -22,7 +22,7 @@ object TestAspectFeatureFlag extends ZIOSpecDefault {
       response <- client(Request.get(URL.root.port(port) / "new-feature"))
     } yield assertTrue(
       response.status == Status.NotFound,
-      Mode.isProd
+      Mode.isProd,
     )
   }.provide(TestServer.default, Client.default, Scope.default)) @@ HttpTestAspect.prodMode
 }

@@ -7,8 +7,8 @@ import zio.test._
 object TestingStateAcrossRequests extends ZIOSpecDefault {
   def spec = test("counter persists across requests") {
     for {
-      client <- ZIO.service[Client]
-      port <- ZIO.serviceWithZIO[Server](_.port)
+      client  <- ZIO.service[Client]
+      port    <- ZIO.serviceWithZIO[Server](_.port)
       counter <- Ref.make(0)
 
       _ <- TestServer.addRoute {
@@ -24,7 +24,7 @@ object TestingStateAcrossRequests extends ZIOSpecDefault {
       body2 <- resp2.body.asString
     } yield assertTrue(
       body1 == "Count: 1",
-      body2 == "Count: 2"
+      body2 == "Count: 2",
     )
   }.provide(TestServer.default, Client.default, Scope.default)
 }

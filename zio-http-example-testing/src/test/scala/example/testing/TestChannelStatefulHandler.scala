@@ -10,13 +10,13 @@ object TestChannelStatefulHandler extends ZIOSpecDefault {
     val statefulServer: WebSocketApp[Any] = Handler.webSocket { channel =>
       for {
         counter <- Ref.make(0)
-        _ <- channel.receiveAll {
+        _       <- channel.receiveAll {
           case Read(WebSocketFrame.Text(_)) =>
             for {
               count <- counter.updateAndGet(_ + 1)
-              _ <- channel.send(Read(WebSocketFrame.text(s"Count: $count")))
+              _     <- channel.send(Read(WebSocketFrame.text(s"Count: $count")))
             } yield ()
-          case _ => ZIO.unit
+          case _                            => ZIO.unit
         }
       } yield ()
     }
@@ -24,19 +24,19 @@ object TestChannelStatefulHandler extends ZIOSpecDefault {
     val testClient: WebSocketApp[Any] = Handler.webSocket { channel =>
       for {
         // Skip handshake complete event
-        _ <- channel.receive
-        _ <- channel.send(Read(WebSocketFrame.text("msg1")))
+        _      <- channel.receive
+        _      <- channel.send(Read(WebSocketFrame.text("msg1")))
         count1 <- channel.receive
-        _ <- channel.send(Read(WebSocketFrame.text("msg2")))
+        _      <- channel.send(Read(WebSocketFrame.text("msg2")))
         count2 <- channel.receive
-        _ <- channel.send(Read(WebSocketFrame.text("msg3")))
+        _      <- channel.send(Read(WebSocketFrame.text("msg3")))
         count3 <- channel.receive
-        _ <- channel.shutdown
+        _      <- channel.shutdown
       } yield (count1, count2, count3)
     }
 
     for {
-      _ <- TestClient.installSocketApp(statefulServer)
+      _        <- TestClient.installSocketApp(statefulServer)
       response <- ZIO.serviceWithZIO[Client](_.socket(testClient))
     } yield assertTrue(response.status == Status.SwitchingProtocols)
   }.provide(TestClient.layer, Scope.default)

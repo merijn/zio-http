@@ -8,10 +8,11 @@ import zio.test._
 /**
  * Testing HTTP Applications — Testing WebSocket Connections
  *
- * Demonstrates how to test WebSocket bidirectional communication using TestChannel
- * with a simple echo server and client pattern.
+ * Demonstrates how to test WebSocket bidirectional communication using
+ * TestChannel with a simple echo server and client pattern.
  *
- * Run with: sbt "zio-http-example-testing/testOnly example.testing.GuideWebSocketEchoSpec"
+ * Run with: sbt "zio-http-example-testing/testOnly
+ * example.testing.GuideWebSocketEchoSpec"
  */
 object GuideWebSocketEchoSpec extends ZIOSpecDefault {
   def spec = test("echo server echoes messages") {
@@ -21,7 +22,7 @@ object GuideWebSocketEchoSpec extends ZIOSpecDefault {
         case Read(WebSocketFrame.Text(message)) =>
           // When we receive text, send it back with "Echo: " prefix
           channel.send(Read(WebSocketFrame.text(s"Echo: $message")))
-        case _ => ZIO.unit
+        case _                                  => ZIO.unit
       }
     }
 
@@ -33,31 +34,31 @@ object GuideWebSocketEchoSpec extends ZIOSpecDefault {
       testClient: WebSocketApp[Any] = Handler.webSocket { channel =>
         for {
           // Skip handshake complete event
-          _ <- channel.receive
+          _        <- channel.receive
           // Send a message
-          _ <- channel.send(Read(WebSocketFrame.text("Hello, Server!")))
+          _        <- channel.send(Read(WebSocketFrame.text("Hello, Server!")))
           // Wait to receive the response
           response <- channel.receive
           // Signal the received frame to the outer test
-          _ <- response match {
+          _        <- response match {
             case Read(frame) => receivedFrame.succeed(frame)
-            case _ => receivedFrame.fail(new Exception("Expected ChannelEvent.Read"))
+            case _           => receivedFrame.fail(new Exception("Expected ChannelEvent.Read"))
           }
-          _ <- channel.shutdown
+          _        <- channel.shutdown
         } yield ()
       }
 
       // Install the server handler in TestClient
-      _ <- TestClient.installSocketApp(echoServer)
+      _     <- TestClient.installSocketApp(echoServer)
       // The client calls socket() with its handler
-      _ <- ZIO.serviceWithZIO[Client](_.socket(testClient))
+      _     <- ZIO.serviceWithZIO[Client](_.socket(testClient))
       // Wait for the frame and verify it matches the expected echo
       frame <- receivedFrame.await
     } yield assertTrue(
       frame match {
         case WebSocketFrame.Text(msg) => msg == "Echo: Hello, Server!"
-        case _ => false
-      }
+        case _                        => false
+      },
     )
   }.provide(TestClient.layer, Scope.default)
 }

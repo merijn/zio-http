@@ -13,7 +13,7 @@ object PetStoreClient extends ZIOAppDefault {
 
   val calls: ZIO[Client & Scope, Throwable, Unit] =
     for {
-      client  <- ZIO.service[Client]
+      client <- ZIO.service[Client]
       executor = EndpointExecutor(client, url"http://localhost:8080")
       created <- executor(Pets.createPet(NewPet("Whiskers", Some("cat"))))
       _       <- Console.printLine(s"created: $created")

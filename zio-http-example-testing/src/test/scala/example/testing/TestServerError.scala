@@ -8,7 +8,7 @@ object TestServerError extends ZIOSpecDefault {
   def spec = test("returns 404 for missing resource") {
     for {
       client <- ZIO.service[Client]
-      port <- ZIO.serviceWithZIO[Server](_.port)
+      port   <- ZIO.serviceWithZIO[Server](_.port)
 
       _ <- TestServer.addRoute {
         Method.GET / "exists" -> Handler.ok
@@ -21,7 +21,7 @@ object TestServerError extends ZIOSpecDefault {
       missingResp <- client(Request.get(URL.root.port(port) / "missing"))
     } yield assertTrue(
       existsResp.status == Status.Ok,
-      missingResp.status == Status.NotFound
+      missingResp.status == Status.NotFound,
     )
   }.provide(TestServer.default, Client.default, Scope.default)
 }

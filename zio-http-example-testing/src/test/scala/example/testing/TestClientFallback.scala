@@ -7,7 +7,7 @@ import zio.test._
 object TestClientFallback extends ZIOSpecDefault {
   def spec = test("fallback captures unexpected requests") {
     for {
-      client <- ZIO.service[Client]
+      client          <- ZIO.service[Client]
       unexpectedCalls <- Ref.make[List[Request]](Nil)
 
       // Capture any unexpected requests
@@ -29,7 +29,7 @@ object TestClientFallback extends ZIOSpecDefault {
       calls <- unexpectedCalls.get
     } yield assertTrue(
       calls.length == 1,
-      calls.head.url.path.encode == "/unexpected"
+      calls.head.url.path.encode == "/unexpected",
     )
   }.provide(TestClient.layer, Scope.default)
 }
